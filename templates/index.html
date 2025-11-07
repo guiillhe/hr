@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+
+<!-- <p>O conteúdo e o design do painel serão adicionados em breve.</p>
+  <p> Use o menu lateral por enquanto!</p> -->
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+          <div class="inner">
+            <h3>{{ active_employee_count }}</h3>            
+            <p>{% trans "Funcionários atuais" %}</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-bag"></i>
+          </div>
+          <a href="{% url 'employee-list' %}" class="small-box-footer"
+            >Mais informações <i class="fas fa-arrow-circle-right"></i
+          ></a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+          <div class="inner">
+            <h3>53<sup style="font-size: 20px">%</sup></h3>
+            <p>{% trans "Nível de risco" %}</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-stats-bars"></i>
+          </div>
+            <a href="#" class="small-box-footer"
+              >Mais informações <i class="fas fa-arrow-circle-right"></i
+            ></a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3>44</h3>
+            <p>{% trans "Documentos a emitir" %}</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-person-add"></i>
+          </div>
+            <a href="#" class="small-box-footer"
+              >Mais informações <i class="fas fa-arrow-circle-right"></i
+            ></a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-danger">
+          <div class="inner">
+            <h3>15</h3>
+            <p>{% trans "Documentos expirados" %}</p>
+          </div>
+          <div class="icon">
+            <i class="ion ion-pie-graph"></i>
+          </div>
+            <a href="#" class="small-box-footer"
+              >Mais informações <i class="fas fa-arrow-circle-right"></i
+            ></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

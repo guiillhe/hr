@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Formulário enviado" %}{% endblock title %}
+
+{% block content %}
+<div class="alert alert-success">
+  <h4>{% trans "Obrigado" %}</h4>
+  <p>{% trans "Sua submissão foi registrada com sucesso." %}</p>
+  <p><a href="{% url 'form-list' %}" class="btn btn-secondary">{% trans "Voltar para formulários" %}</a></p>
+</div>
+{% endblock content %}

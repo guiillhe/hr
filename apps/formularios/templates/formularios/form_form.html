@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+
+{% block title %}
+{% if form.instance.pk %}{% trans "Editar Formulário" %}{% else %}{% trans "Novo Formulário" %}{% endif %}
+{% endblock title %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form|crispy }}
+  <button type="submit" class="btn btn-primary">{% trans "Salvar" %}</button>
+  <a href="{% url 'form-list' %}" class="btn btn-secondary">{% trans "Cancelar" %}</a>
+</form>
+{% endblock content %}

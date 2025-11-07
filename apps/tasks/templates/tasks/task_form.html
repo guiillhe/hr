@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+{% if form.instance.pk %}
+{% trans "Editar Tarefa" %}
+{% else %}
+{% trans "Nova Tarefa" %}
+{% endif %}
+{% endblock title %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {{ form|crispy }}
+  <button type="submit" class="btn btn-primary">{% trans "Salvar" %}</button>
+  <a href="{% url 'task-list' %}" class="btn btn-secondary">{% trans "Cancelar" %}</a>
+</form>
+{% endblock content %}

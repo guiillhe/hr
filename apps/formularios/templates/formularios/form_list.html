@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Formulários" %}{% endblock title %}
+
+{% block content %}
+<div class="row mb-2">
+  <div class="col">
+    <a href="{% url 'form-create' %}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> {% trans "Novo Formulário" %}
+    </a>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th>{% trans "Título" %}</th>
+        <th>{% trans "Ativo" %}</th>
+        <th>{% trans "Criado por" %}</th>
+        <th>{% trans "Criado em" %}</th>
+        <th>{% trans "Ações" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for form in forms %}
+      <tr>
+        <td>{{ form.title }}</td>
+        <td>{{ form.active }}</td>
+        <td>{{ form.created_by }}</td>
+        <td>{{ form.created_at }}</td>
+        <td>
+          <a href="{% url 'form-detail' form.id %}" class="btn btn-info btn-sm" title="{% trans 'Ver detalhes' %}"><i class="fas fa-eye"></i></a>
+          <a href="{% url 'form-update' form.id %}" class="btn btn-primary btn-sm" title="{% trans 'Editar' %}"><i class="fas fa-edit"></i></a>
+          <a href="{% url 'form-builder' form.id %}" class="btn btn-warning btn-sm" title="{% trans 'Builder' %}"><i class="fas fa-tools"></i></a>
+          <a href="{% url 'form-fill' form.id %}" class="btn btn-success btn-sm" title="{% trans 'Preencher' %}"><i class="fas fa-edit"></i></a>
+          <a href="{% url 'form-submissions' form.id %}" class="btn btn-info btn-sm" title="{% trans 'Submissões' %}"><i class="fas fa-list"></i></a>
+          <a href="{% url 'form-delete' form.id %}" class="btn btn-danger btn-sm" title="{% trans 'Excluir' %}"><i class="fas fa-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center">{% trans "Nenhum formulário encontrado" %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include 'paginator.html' %}
+{% endblock content %}

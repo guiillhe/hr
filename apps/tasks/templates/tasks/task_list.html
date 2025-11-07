@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Lista de Tarefas" %}{% endblock title %}
+
+{% block content %}
+<div class="row mb-2">
+  <div class="col">
+    <a href="{% url 'task-create' %}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> {% trans "Nova Tarefa" %}
+    </a>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-hover" id="tasksTable">
+    <thead>
+      <tr>
+        <th>{% trans "Título" %}</th>
+        <th>{% trans "Atribuído para" %}</th>
+        <th>{% trans "Status" %}</th>
+        <th>{% trans "Prioridade" %}</th>
+        <th>{% trans "Data de Vencimento" %}</th>
+        <th>{% trans "Ações" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td>{{ task.title }}</td>
+        <td>{{ task.assigned_to|default:"-" }}</td>
+        <td>
+          <span class="badge {% if task.status == 'pending' %}badge-warning
+                           {% elif task.status == 'in_progress' %}badge-info
+                           {% elif task.status == 'completed' %}badge-success
+                           {% else %}badge-secondary{% endif %}">
+            {{ task.get_status_display }}
+          </span>
+        </td>
+        <td>
+          <span class="badge {% if task.priority == 'high' %}badge-danger
+                           {% elif task.priority == 'medium' %}badge-warning
+                           {% else %}badge-info{% endif %}">
+            {{ task.get_priority_display }}
+          </span>
+        </td>
+        <td>{{ task.due_date }}</td>
+        <td>
+          <a href="{% url 'task-detail' task.id %}" class="btn btn-info btn-sm">
+            <i class="fas fa-eye"></i>
+          </a>
+          <a href="{% url 'task-update' task.id %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-edit"></i>
+          </a>
+          <a href="{% url 'task-delete' task.id %}" class="btn btn-danger btn-sm">
+            <i class="fas fa-trash"></i>
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center">{% trans "Nenhuma tarefa encontrada" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include 'paginator.html' %}
+{% endblock content %}
+
+{% block morejs %}
+<script>
+  $(document).ready(function() {
+    $('#tasksTable').DataTable({
+      "language": {
+        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Portuguese-Brasil.json"
+      }
+    });
+  });
+</script>
+{% endblock morejs %}

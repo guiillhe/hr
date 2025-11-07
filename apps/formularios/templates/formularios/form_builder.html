@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% trans "Construtor de Formulários" %}{% endblock title %}
+
+{% block extrahead %}
+<script src="{% static 'plugins/sortablejs/Sortable.min.js' %}"></script>
+<style>
+.sortable-ghost {opacity: 0.4;}
+.sortable-handle {cursor: move; margin-right: 8px;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h3>{{ object.title }}</h3>
+    <p>{{ object.description }}</p>
+    <div id="fields-list" class="mb-3">
+      <!-- Fields will be rendered here -->
+    </div>
+    <button id="save-schema" class="btn btn-success">{% trans "Salvar esquema" %}</button>
+  </div>
+  <div class="col-md-4">
+    <h5>{% trans "Adicionar campo" %}</h5>
+    <form id="add-field-form">
+      <div class="form-group">
+        <label>{% trans "Nome (chave)" %}</label>
+        <input class="form-control" name="name" required />
+      </div>
+      <div class="form-group">
+        <label>{% trans "Rótulo" %}</label>
+        <input class="form-control" name="label" />
+      </div>
+      <div class="form-group">
+        <label>{% trans "Tipo" %}</label>
+        <select class="form-control" name="type">
+          <option value="text">Texto</option>
+          <option value="textarea">Área de Texto</option>
+          <option value="number">Número</option>
+          <option value="integer">Inteiro</option>
+          <option value="date">Data</option>
+          <option value="select">Select</option>
+          <option value="radio">Radio</option>
+          <option value="checkbox">Checkbox</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>{% trans "Opções (para select/radio). Formato: value:Label|value2:Label2" %}</label>
+        <input class="form-control" name="choices" />
+      </div>
+      <div class="form-group form-check">
+        <input type="checkbox" class="form-check-input" name="required" id="requiredCheck" />
+        <label class="form-check-label" for="requiredCheck">{% trans "Obrigatório" %}</label>
+      </div>
+      <button class="btn btn-primary" id="add-field">{% trans "Adicionar campo" %}</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const initialSchema = {{ object.schema|safe }} || [];
+  let schema = initialSchema.slice();
+
+  function renderFields() {
+    const container = document.getElementById('fields-list');
+    container.innerHTML = '';
+    schema.forEach((f, idx) => {
+      const el = document.createElement('div');
+      el.className = 'card mb-2';
+      el.dataset.id = idx;
+      el.innerHTML = `<div class="card-body">
+        <i class="fas fa-grip-vertical sortable-handle"></i>
+        <strong>${f.label||f.name}</strong> <small class="text-muted">(${f.type})</small>
+        <div class="float-right">
+          <button class="btn btn-sm btn-danger" data-idx="${idx}" onclick="removeField(${idx})">Remover</button>
+        </div>
+        <p class="mt-2">${f.choices?('Opções: '+ (typeof f.choices === 'string'? f.choices : JSON.stringify(f.choices))):''}</p>
+      </div>`;
+      container.appendChild(el);
+    });
+  }
+
+  function removeField(i){ schema.splice(i,1); renderFields(); }
+
+  document.getElementById('add-field-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const form = e.target;
+    const name = form.name.value.trim();
+    if(!name) return alert('Nome é obrigatório');
+    const field = {
+      name: name,
+      label: form.label.value || name,
+      type: form.type.value,
+      required: form.required.checked,
+      choices: form.choices.value || ''
+    };
+    schema.push(field);
+    form.reset();
+    renderFields();
+  });
+
+  document.getElementById('save-schema').addEventListener('click', function(){
+    fetch(window.location.href, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify({ schema: schema })
+    }).then(r => r.json()).then(j => {
+      if(j.ok) alert('Esquema salvo'); else alert('Erro: '+ (j.error||JSON.stringify(j)));
+    });
+  });
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  renderFields();
+
+  // Initialize Sortable
+  new Sortable(document.getElementById('fields-list'), {
+    animation: 150,
+    handle: '.sortable-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      const item = schema[evt.oldIndex];
+      schema.splice(evt.oldIndex, 1);
+      schema.splice(evt.newIndex, 0, item);
+      renderFields();
+    }
+  });
+</script>
+
+{% endblock content %}

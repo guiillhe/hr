@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Confirmar Exclusão" %}{% endblock title %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <div class="alert alert-danger">
+    <h4>{% trans "Confirmar exclusão do formulário" %}</h4>
+    <p>"{{ object.title }}"</p>
+  </div>
+  <button type="submit" class="btn btn-danger">{% trans "Excluir" %}</button>
+  <a href="{% url 'form-list' %}" class="btn btn-secondary">{% trans "Cancelar" %}</a>
+</form>
+{% endblock content %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+
+{% block title %}
+ Importar Documentos em Lote por Arquivo
+{% endblock title %}
+
+
+{% block content %}
+
+  <div class="col alert alert-info">
+    <h5>Instruções</h5>
+    <p>Por favor <a href="{% url 'download-csv' %}">baixe o arquivo anexado clicando aqui</a>.</br> 
+    Preencha usando o excel ou o google sheets, e faça o upload nessa página.
+    </br>
+    <strong>NÃO EDITE A PRIMEIRA LINHA</strong>
+
+    </p>
+  </div>
+
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include 'corecode/form_snippet.html' %}
+
+    <input type="submit" class="btn btn-success" value="Submit">
+  </form>
+
+{% endblock content %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ form_template.title }}{% endblock title %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><h3 class="card-title">{{ form_template.title }}</h3></div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">{% trans "Enviar" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock content %}

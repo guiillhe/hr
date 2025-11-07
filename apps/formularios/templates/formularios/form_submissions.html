@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Submissões do Formulário" %} - {{ form.title }}{% endblock title %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">{% trans "Submissões" %} - {{ form.title }}</h3>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th>{% trans "ID" %}</th>
+            <th>{% trans "Enviado por" %}</th>
+            <th>{% trans "Enviado em" %}</th>
+            <th>{% trans "Dados" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in submissions %}
+          <tr>
+            <td>{{ s.pk }}</td>
+            <td>{{ s.created_by }}</td>
+            <td>{{ s.created_at|date:"d/m/Y H:i" }}</td>
+            <td>
+              <button class="btn btn-sm btn-info" type="button" data-toggle="collapse" 
+                      data-target="#submission-{{ s.pk }}" aria-expanded="false">
+                {% trans "Ver dados" %}
+              </button>
+              <div class="collapse mt-2" id="submission-{{ s.pk }}">
+                <div class="card card-body bg-light">
+                  {% for key, value in s.submission_data.items %}
+                    <p><strong>{{ key }}:</strong> {{ value }}</p>
+                  {% endfor %}
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center">{% trans "Nenhuma submissão encontrada" %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    <a href="{% url 'form-detail' form.id %}" class="btn btn-secondary">{% trans "Voltar" %}</a>
+  </div>
+</div>
+{% endblock content %}
